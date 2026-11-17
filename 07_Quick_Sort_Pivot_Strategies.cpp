@@ -1,54 +1,90 @@
 // Q7. Implement Quick Sort with first, last, middle and random pivot strategies.
-#include <bits/stdc++.h>
+#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+
 using namespace std;
-long long comps;
-int partitionAt(vector<int> &a, int l, int r, int p)
-{
-    swap(a[p], a[r]);
-    int pivot = a[r], i = l - 1;
-    for (int j = l; j < r; j++)
-    {
-        ++comps;
-        if (a[j] <= pivot)
-            swap(a[++i], a[j]);
+
+int comps = 0;
+
+int selectPivot(int start, int end, int choice) {
+    if (choice == 1) {
+        return start;                              // First element
+    } else if (choice == 2) {
+        return end;                                // Last element
+    } else if (choice == 3) {
+        return start + (end - start) / 2;          // Middle element
+    } else {
+        return start + rand() % (end - start + 1); // Random element
     }
-    swap(a[i + 1], a[r]);
+}
+
+int partitionAT(vector<int> &arr, int start, int end, int p) {
+    swap(arr[end], arr[p]);
+    int pivot = arr[end];
+    int i = start - 1;
+
+    for (int j = start; j < end; j++) { // Fixed: start from 'start', not 0
+        comps++;
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i + 1], arr[end]);
     return i + 1;
 }
-void qs(vector<int> &a, int l, int r, int mode, mt19937 &gen)
-{
-    if (l >= r)
-        return;
-    int p = l;
-    if (mode == 1)
-        p = r;
-    else if (mode == 2)
-        p = l + (r - l) / 2;
-    else if (mode == 3)
-        p = uniform_int_distribution<int>(l, r)(gen);
-    int q = partitionAt(a, l, r, p);
-    qs(a, l, q - 1, mode, gen);
-    qs(a, q + 1, r, mode, gen);
+
+void quicksort(vector<int> &arr, int start, int end, int choice) {
+    if (start < end) {
+        int p = selectPivot(start, end, choice);
+        int q = partitionAT(arr, start, end, p);
+        quicksort(arr, start, q - 1, choice);
+        quicksort(arr, q + 1, end, choice);
+    }
 }
-int main()
-{
+
+int main() {
+    srand(time(0));
+
     int n;
     cout << "Enter size: ";
     cin >> n;
-    if (n < 0)
-        return 0;
+    if (n <= 0) return 0;
+
     vector<int> orig(n);
     cout << "Enter elements: ";
-    for (int &x : orig)
-        cin >> x;
-    mt19937 gen((unsigned)chrono::steady_clock::now().time_since_epoch().count());
-    string names[] = {"First", "Last", "Middle", "Random"};
-    for (int mode = 0; mode < 4; mode++)
-    {
-        vector<int> a = orig;
-        comps = 0;
-        qs(a, 0, n - 1, mode, gen);
-        cout << names[mode] << " pivot comparisons: " << comps << "\n";
+    for (int i = 0; i < n; i++) {
+        cin >> orig[i];
     }
+
+    int choice;
+    do {
+        cout << "\n--- PIVOT STRATEGY MENU ---\n";
+        cout << "1. First Element Pivot\n";
+        cout << "2. Last Element Pivot\n";
+        cout << "3. Middle Element Pivot\n";
+        cout << "4. Random Element Pivot\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice >= 1 && choice <= 4) {
+            vector<int> arr = orig; // Fresh copy for each choice
+            comps = 0;
+            quicksort(arr, 0, arr.size() - 1, choice);
+
+            cout << "Sorted array: ";
+            for (int i = 0; i < arr.size(); i++) {
+                cout << arr[i] << " ";
+            }
+            cout << "\nComparisons: " << comps << "\n";
+        } else if (choice != 5) {
+            cout << "Invalid choice.\n";
+        }
+    } while (choice != 5); 
+
     cout << "Expected/average: O(n log n); worst: O(n^2). Results depend on input and pivot choices.\n";
+    return 0;
 }

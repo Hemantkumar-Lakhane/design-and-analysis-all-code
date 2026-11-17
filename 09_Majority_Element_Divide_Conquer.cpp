@@ -1,59 +1,90 @@
 // Q9. Find majority element using Divide and Conquer and compare with counting.
-#include <bits/stdc++.h>
+#include <iostream>
+#include <vector>
+#include <unordered_map>
 using namespace std;
-int candidate(const vector<int> &a, int l, int r)
-{
-    if (l == r)
-        return a[l];
-    int m = l + (r - l) / 2, x = candidate(a, l, m), y = candidate(a, m + 1, r);
-    if (x == y)
-        return x;
-    int cx = 0, cy = 0;
-    for (int i = l; i <= r; i++)
-    {
-        cx += (a[i] == x);
-        cy += (a[i] == y);
+
+int findCandidate(vector<int> &arr, int start, int end) {
+    if (start == end) {
+        return arr[start];
     }
-    return cx > cy ? x : y;
+
+    int mid = start + (end - start) / 2;
+    int leftCand = findCandidate(arr, start, mid);
+    int rightCand = findCandidate(arr, mid + 1, end);
+
+    if (leftCand == rightCand) {
+        return leftCand;
+    }
+
+    int countLeft = 0;
+    int countRight = 0;
+    for (int i = start; i <= end; i++) {
+        if (arr[i] == leftCand) {
+            countLeft++;
+        }
+        if (arr[i] == rightCand) {
+            countRight++;
+        }
+    }
+
+    if (countLeft > countRight) {
+        return leftCand;
+    } else {
+        return rightCand;
+    }
 }
-int main()
-{
+
+int main() {
     int n;
     cout << "Enter size: ";
     cin >> n;
-    if (n <= 0)
-    {
+    if (n <= 0) {
         cout << "Empty array.\n";
         return 0;
     }
-    vector<int> a(n);
+
+    vector<int> arr(n);
     cout << "Enter elements: ";
-    for (int &x : a)
-        cin >> x;
-    int cand = candidate(a, 0, n - 1), count = 0;
-    for (int x : a)
-        count += (x == cand);
-    if (count > n / 2)
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+    }
+
+    // Step 1: Divide and Conquer Approach
+    int cand = findCandidate(arr, 0, n - 1);
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == cand) {
+            count++;
+        }
+    }
+
+    if (count > n / 2) {
         cout << "Majority element (D&C): " << cand << "\n";
-    else
+    } else {
         cout << "No majority element.\n";
+    }
+
+    // Step 2: Counting (Hash Map) Approach
     unordered_map<int, int> freq;
-    for (int x : a)
-        freq[x]++;
+    for (int i = 0; i < n; i++) {
+        freq[arr[i]]++;
+    }
+
     cout << "Counting approach: ";
     bool found = false;
-    for (auto const &pair : freq)
-    {
-        int v = pair.first;  // element
-        int c = pair.second; // count/frequency
-        if (c > n / 2)
-        {
-            cout << v;
+    for (auto &pair : freq) {
+        if (pair.second > n / 2) {
+            cout << pair.first;
             found = true;
             break;
         }
     }
-    if (!found)
+
+    if (!found) {
         cout << "No majority element";
+    }
+
     cout << "\nD&C time O(n log n) in this implementation; counting average O(n), extra space O(n).\n";
+    return 0;
 }

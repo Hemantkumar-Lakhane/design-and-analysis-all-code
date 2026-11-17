@@ -1,39 +1,75 @@
-// Q6. Implement Quick Sort and analyze best and worst cases for different arrangements.
-
-#include<iostream>
-#include<vector>
+// Q10. Find maximum and minimum simultaneously using Divide and Conquer.
+#include <iostream>
+#include <vector>
+#include <algorithm>
 using namespace std;
 
-int partition(vector<int>&arr,int start,int end){
-    int pivot = arr[end]; //last element as pivot
-    
-    int i=start-1;    //smaller elements swap
-    for(int j=start; j<end; j++){   //compar each element
-        if(arr[j]<pivot){
-            i++;
-            swap(arr[i],arr[j]);
-        }
+int comparisons = 0;
+
+void findMaxMin(vector<int> &arr, int start, int end, int &maxVal, int &minVal) {
+    // Base Case 1: Only one element in the subarray
+    if (start == end) {
+        maxVal = arr[start];
+        minVal = arr[start];
+        return;
     }
-    swap(arr[i+1],arr[end]);
-    return i+1;
+
+    // Base Case 2: Two elements in the subarray (requires 1 comparison)
+    if (end == start + 1) {
+        comparisons++;
+        minVal = min(arr[start], arr[end]);
+        maxVal = max(arr[start], arr[end]);
+        return;
+    }
+
+    // Divide: Split the array into two halves
+    int mid = start + (end - start) / 2;
+    int leftMax, leftMin, rightMax, rightMin;
+
+    // Recursively find max and min in left and right halves
+    findMaxMin(arr, start, mid, leftMax, leftMin);
+    findMaxMin(arr, mid + 1, end, rightMax, rightMin);
+
+    // Conquer: Compare maximums of both halves (1 comparison)
+    comparisons++;
+    if (leftMax > rightMax) {
+        maxVal = leftMax;
+    } else {
+        maxVal = rightMax;
+    }
+
+    // Conquer: Compare minimums of both halves (1 comparison)
+    comparisons++;
+    if (leftMin < rightMin) {
+        minVal = leftMin;
+    } else {
+        minVal = rightMin;
+    }
 }
 
-void quicksort(vector<int>&arr,int start,int end){
-    if(start<end){
-        int p = partition(arr,start,end);
-        quicksort(arr,start,p-1);
-        quicksort(arr,p+1,end);
-    }  
-}
-
-int main(){
-    vector<int>arr= {5,1,3,9,2};
-    quicksort(arr,0,arr.size()-1);
-
-    cout << "Sorted array: ";
-    for (int i = 0; i < arr.size(); i++) {
-        cout << arr[i] << " ";
+int main() {
+    int n;
+    cout << "Enter size: ";
+    cin >> n;
+    if (n <= 0) {
+        cout << "Empty array.\n";
+        return 0;
     }
+
+    vector<int> arr(n);
+    cout << "Enter elements: ";
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+    }
+
+    int maxVal, minVal;
+    findMaxMin(arr, 0, n - 1, maxVal, minVal);
+
+    // Print results and DAA complexity summary
+    cout << "Maximum element: " << maxVal << "\n";
+    cout << "Minimum element: " << minVal << "\n";
+    cout << "Total comparisons: " << comparisons << "\n";
+    cout << "D&C comparisons: ~3n/2 - 2 (better than linear 2n - 2); Time: O(n), Space: O(log n).\n";
 
     return 0;
 }

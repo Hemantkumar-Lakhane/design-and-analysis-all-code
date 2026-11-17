@@ -1,51 +1,74 @@
-// Q8. Implement Merge Sort and experimentally verify O(n log n).
-#include <bits/stdc++.h>
+// Q8. Implement Merge Sort and analyze its time and space complexity.
+#include <iostream>
+#include <vector>
 using namespace std;
-long long comparisons = 0;
-void mergeParts(vector<int> &a, int l, int m, int r)
-{
-    vector<int> L(a.begin() + l, a.begin() + m + 1), R(a.begin() + m + 1, a.begin() + r + 1);
-    int i = 0, j = 0, k = l;
-    while (i < (int)L.size() && j < (int)R.size())
-    {
-        ++comparisons;
-        if (L[i] <= R[j])
-            a[k++] = L[i++];
-        else
-            a[k++] = R[j++];
+
+int comparisons = 0;
+
+void merge(vector<int> &arr, int start, int mid, int end) {
+    vector<int> temp;
+    int i = start;
+    int j = mid + 1;
+
+    // Compare elements from both halves and push the smaller one
+    while (i <= mid && j <= end) {
+        comparisons++;
+        if (arr[i] <= arr[j]) {
+            temp.push_back(arr[i]);
+            i++;
+        } else {
+            temp.push_back(arr[j]);
+            j++;
+        }
     }
-    while (i < (int)L.size())
-        a[k++] = L[i++];
-    while (j < (int)R.size())
-        a[k++] = R[j++];
-}
-void mergeSort(vector<int> &a, int l, int r)
-{
-    if (l < r)
-    {
-        int m = l + (r - l) / 2;
-        mergeSort(a, l, m);
-        mergeSort(a, m + 1, r);
-        mergeParts(a, l, m, r);
+
+    // Copy any remaining elements from the left half
+    while (i <= mid) {
+        temp.push_back(arr[i]);
+        i++;
+    }
+
+    // Copy any remaining elements from the right half
+    while (j <= end) {
+        temp.push_back(arr[j]);
+        j++;
+    }
+
+    // Copy the merged sorted elements back into the original array
+    for (int k = 0; k < temp.size(); k++) {
+        arr[start + k] = temp[k];
     }
 }
-int main()
-{
+
+void mergeSort(vector<int> &arr, int start, int end) {
+    if (start < end) {
+        int mid = start + (end - start) / 2;
+        mergeSort(arr, start, mid);       // Sort left half
+        mergeSort(arr, mid + 1, end);     // Sort right half
+        merge(arr, start, mid, end);      // Merge both halves
+    }
+}
+
+int main() {
     int n;
     cout << "Enter size: ";
     cin >> n;
-    if (n < 0)
-        return 0;
-    vector<int> a(n);
+    if (n <= 0) return 0;
+
+    vector<int> arr(n);
     cout << "Enter elements: ";
-    for (int &x : a)
-        cin >> x;
-    auto start = chrono::high_resolution_clock::now();
-    mergeSort(a, 0, n - 1);
-    auto stop = chrono::high_resolution_clock::now();
-    cout << "Sorted: ";
-    for (int x : a)
-        cout << x << " ";
-    cout << "\nComparisons: " << comparisons << "\nTime (microseconds): " << chrono::duration_cast<chrono::microseconds>(stop - start).count();
-    cout << "\nTime: O(n log n), auxiliary space: O(n).\n";
+    for (int i = 0; i < n; i++) {
+        cin >> arr[i];
+    }
+
+    mergeSort(arr, 0, n - 1);
+
+    cout << "Sorted array: ";
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << "\nMerge comparisons: " << comparisons;
+    cout << "\nBest/Average/Worst time: O(n log n), Auxiliary space: O(n), Stable: Yes.\n";
+
+    return 0;
 }
