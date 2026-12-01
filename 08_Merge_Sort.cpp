@@ -1,74 +1,88 @@
 // Q8. Implement Merge Sort and analyze its time and space complexity.
-#include <iostream>
-#include <vector>
+
+#include<iostream>
+#include<vector>
+
 using namespace std;
 
-int comparisons = 0;
+int comps = 0;
 
-void merge(vector<int> &arr, int start, int mid, int end) {
-    vector<int> temp;
-    int i = start;
-    int j = mid + 1;
+void merge(vector<int>& arr, int low, int mid, int high){
+    vector<int> temp(high+1, 0);
 
-    // Compare elements from both halves and push the smaller one
-    while (i <= mid && j <= end) {
-        comparisons++;
-        if (arr[i] <= arr[j]) {
-            temp.push_back(arr[i]);
+    int i = low;
+    int j = mid+1;
+    int k = low;
+
+    while(i <= mid && j <= high){
+        comps++;
+
+        if(arr[i] <= arr[j]){
+            temp[k] = arr[i];
             i++;
-        } else {
-            temp.push_back(arr[j]);
+        }
+        else{
+            temp[k] = arr[j];
             j++;
         }
+        k++;
     }
 
-    // Copy any remaining elements from the left half
-    while (i <= mid) {
-        temp.push_back(arr[i]);
+    while(i <= mid){
+        temp[k] = arr[i];
+        k++;
         i++;
     }
 
-    // Copy any remaining elements from the right half
-    while (j <= end) {
-        temp.push_back(arr[j]);
+    while(j <= high){
+        temp[k] = arr[j];
+        k++;
         j++;
     }
 
-    // Copy the merged sorted elements back into the original array
-    for (int k = 0; k < temp.size(); k++) {
-        arr[start + k] = temp[k];
+    for(int i = low; i <= high; i++){
+        arr[i] = temp[i];
     }
 }
 
-void mergeSort(vector<int> &arr, int start, int end) {
-    if (start < end) {
-        int mid = start + (end - start) / 2;
-        mergeSort(arr, start, mid);       // Sort left half
-        mergeSort(arr, mid + 1, end);     // Sort right half
-        merge(arr, start, mid, end);      // Merge both halves
+void mergesort(vector<int>& arr, int low, int high){
+    if(low < high){
+        int mid = low + (high-low)/2;
+
+        mergesort(arr, low, mid);
+        mergesort(arr, mid+1, high);
+
+        merge(arr, low, mid, high);
     }
 }
 
-int main() {
+int main(){
     int n;
+
     cout << "Enter size: ";
     cin >> n;
-    if (n <= 0) return 0;
+
+    if(n <= 0)
+        return 0;
 
     vector<int> arr(n);
+
     cout << "Enter elements: ";
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++){
         cin >> arr[i];
     }
 
-    mergeSort(arr, 0, n - 1);
+    mergesort(arr, 0, arr.size()-1);
 
     cout << "Sorted array: ";
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < arr.size(); i++){
         cout << arr[i] << " ";
     }
-    cout << "\nMerge comparisons: " << comparisons;
-    cout << "\nBest/Average/Worst time: O(n log n), Auxiliary space: O(n), Stable: Yes.\n";
+
+    cout << "\nComparisons: " << comps;
+    cout << "\nTime Complexity: O(n log n)";
+    cout << "\nSpace Complexity: O(n)";
+    cout << "\nStable: Yes";
 
     return 0;
 }

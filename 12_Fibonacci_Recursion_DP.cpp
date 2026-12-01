@@ -1,54 +1,80 @@
 // Q12. Implement Fibonacci using recursion and Dynamic Programming; compare time and space.
-#include <iostream>
-#include <vector>
+
+#include<iostream>
+#include<vector>
+
 using namespace std;
 
-long long recCalls = 0;
-long long dpSteps = 0;
+int recCalls = 0;
+int dpSteps = 0;
 
-// 1. Plain Recursive Approach (Exponential Time)
-long long fibRecursive(int n) {
+// Recursive Fibonacci
+int FibRecursion(int n){
     recCalls++;
-    if (n <= 1) {
+
+    // Base cases
+    if(n<=1){
         return n;
     }
-    return fibRecursive(n - 1) + fibRecursive(n - 2);
+
+    // Recursive calls
+    return FibRecursion(n-1) + FibRecursion(n-2);
 }
 
-// 2. Dynamic Programming - Tabulation / Bottom-Up (Linear Time)
-long long fibDP(int n) {
-    if (n <= 1) {
+// Fibonacci using Dynamic Programming
+int Fibdp(int n){
+
+    // Handle base cases
+    if(n<=1){
         dpSteps++;
         return n;
     }
 
-    vector<long long> dp(n + 1);
-    dp[0] = 0;
-    dp[1] = 1;
+    // Create DP table
+    vector<int>fib(n+1,0);
 
-    for (int i = 2; i <= n; i++) {
+    fib[0] = 0;
+    fib[1] = 1;
+
+    // Calculate Fibonacci values using previous results
+    for(int i=2; i<=n; i++){
         dpSteps++;
-        dp[i] = dp[i - 1] + dp[i - 2];
+        fib[i] = fib[i-1] + fib[i-2];
     }
-    return dp[n];
+
+    return fib[n];
 }
 
-int main() {
+int main(){
     int n;
-    cout << "Enter n (0 to 40 recommended): ";
-    cin >> n;
 
-    if (n < 0) {
-        cout << "Invalid input.\n";
+    cout<<"Enter n: ";
+    cin>>n;
+
+    if(n<0){
+        cout<<"Invalid input";
         return 0;
     }
 
-    long long ansRec = fibRecursive(n);
-    long long ansDP = fibDP(n);
+    // Calculate using recursion
+    int ansRec = FibRecursion(n);
 
-    cout << "Recursive Fibonacci(" << n << "): " << ansRec << " | Function calls: " << recCalls << "\n";
-    cout << "DP Fibonacci(" << n << "):        " << ansDP << " | Loop steps:     " << dpSteps << "\n";
-    cout << "Recursion: Time O(2^n), Space O(n) stack | DP: Time O(n), Space O(n) table.\n";
+    // Calculate using DP
+    int ansDP = Fibdp(n);
+
+    // Display results
+    cout<<"\nRecursive Fibonacci: "<<ansRec;
+    cout<<"\nRecursive function calls: "<<recCalls;
+
+    cout<<"\nDP Fibonacci: "<<ansDP;
+    cout<<"\nDP steps: "<<dpSteps;
+
+    // Complexity analysis
+    cout<<"\nRecursive Time Complexity: O(2^n)";
+    cout<<"\nRecursive Space Complexity: O(n)";
+
+    cout<<"\nDP Time Complexity: O(n)";
+    cout<<"\nDP Space Complexity: O(n)";
 
     return 0;
 }
