@@ -1,45 +1,76 @@
-// Q23. Solve graph coloring problem for 4 nodes using Backtracking.
-#include <bits/stdc++.h>
+
+#include<bits/stdc++.h>
 using namespace std;
-const int N = 4;
-int g[N][N], color[N], m, solutions = 0;
-bool safe(int v, int c)
-{
-    for (int i = 0; i < N; i++)
-        if (g[v][i] && color[i] == c)
+
+#define N 4
+int solutionCount = 0;
+
+// Check whether color can be assigned
+bool isSafe(int v,vector<vector<int>>& g,vector<int>& color,int c){
+
+    for(int i=0; i<N; i++){
+        if(g[v][i] == 1 && color[i] == c){
             return false;
+        }
+    }
+
     return true;
 }
-void solve(int v)
-{
-    if (v == N)
-    {
-        solutions++;
-        cout << "Coloring " << solutions << ": ";
-        for (int x : color)
-            cout << x << " ";
-        cout << "\n";
+
+// Solve graph coloring
+void solve(vector<vector<int>>& g,int m,vector<int>& color,int v){
+
+    // Base condition
+    if(v == N){
+        solutionCount++;
+
+        cout<<"\nColoring "<<solutionCount<<":\n";
+
+        for(int i=0; i<N; i++){
+            cout<<"Node "<<i+1<<" -> Color "<<color[i]<<endl;
+        }
+
         return;
     }
-    for (int c = 1; c <= m; c++)
-        if (safe(v, c))
-        {
+
+    // Try different colors
+    for(int c=1; c<=m; c++){
+
+        if(isSafe(v,g,color,c)){
+
             color[v] = c;
-            solve(v + 1);
+
+            solve(g,m,color,v+1);
+
+            // Backtrack
             color[v] = 0;
         }
+    }
 }
-int main()
-{
-    cout << "Enter 4x4 adjacency matrix:\n";
-    for (auto &r : g)
-        for (int &x : r)
-            cin >> x;
-    cout << "Enter number of colors: ";
-    cin >> m;
-    if (m <= 0)
-        return 0;
-    solve(0);
-    if (!solutions)
-        cout << "No valid coloring exists.\n";
+
+int main(){
+
+    vector<vector<int>> g = {
+        {0,1,1,1},
+        {1,0,1,0},
+        {1,1,0,1},
+        {1,0,1,0}
+    };
+
+    vector<int> color(N,0);
+    int m = 3;
+
+    solve(g,m,color,0);
+
+    if(solutionCount == 0){
+        cout<<"\nNo valid coloring exists.";
+    }
+    else{
+        cout<<"\nTotal valid colorings: "<<solutionCount;
+    }
+
+    cout<<"\nTime Complexity: O(m^N)";
+    cout<<"\nSpace Complexity: O(N^2)";
+
+    return 0;
 }
